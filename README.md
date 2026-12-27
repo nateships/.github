@@ -18,7 +18,9 @@ Each building shows one calendar month. Its height and the number above it show 
 
 The streak counts consecutive days with at least one contribution on the public GitHub calendar. Today counts once it has activity. Until then, the streak can run through yesterday. The build uses UTC dates and checks earlier calendar pages when a streak starts before the chart.
 
-The [profile workflow](.github/workflows/profile.yml) uses the repository’s built-in token to fetch the public calendar and latest releases every six hours. It never needs a personal token. If GitHub returns incomplete data the build stops before writing any images.
+Featured apps are sorted by GitHub stars, highest first. Ties follow the order in `APPS`. Each row includes the star count and primary language. The [hemodiff README](https://github.com/nateships/hemodiff#readme) identifies Blood as the implementation language, so the profile overrides GitHub’s JavaScript label for this app. More projects keep their listed order.
+
+The [profile workflow](.github/workflows/profile.yml) uses the repository’s built-in token to fetch the public calendar, releases, languages and star counts every six hours. It never needs a personal token. If GitHub returns incomplete data the build stops before writing any images.
 
 ### Editing the profile
 

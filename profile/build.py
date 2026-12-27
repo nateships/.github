@@ -7,6 +7,7 @@ import json
 import os
 import urllib.request
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
@@ -69,26 +70,60 @@ MORE = [
 ]
 
 
+@dataclass(frozen=True)
+class AppStats:
+    stars: int
+    language: str
+    color: str
+
+    @property
+    def label(self):
+        stars = f"{self.stars:,} {'star' if self.stars == 1 else 'stars'}"
+        return f"{self.language}, {stars}" if self.language else stars
+
+
+def app_stats(name, repo):
+    stars = repo["stargazerCount"]
+    if not isinstance(stars, int) or stars < 0:
+        raise ValueError(f"Invalid star count for {name}")
+    # GitHub detects the supporting JavaScript. The app itself is written in Blood.
+    if name == "hemodiff":
+        return AppStats(stars, "Blood", "#ff3448")
+    language = repo["primaryLanguage"] or {}
+    return AppStats(stars, language.get("name", ""), language.get("color") or "#c2bfd2")
+
+
 def fetch():
     """The workflow uses the repository token, never an owner's personal token."""
     now = dt.datetime.now(dt.timezone.utc)
     start = calendar_start(now.date())
-    versioned = [r for r, *_, show in APPS + MORE if show]
-    repos = "\n".join(
-        f'p{i}: repository(owner:"{LOGIN}",name:"{r}") {{ isPrivate latestRelease {{ tagName }} }}'
-        for i, r in enumerate(versioned)
-    )
-    calendar, data = fetch_calendar(start, now, repos)
+    featured = {app[0] for app in APPS}
+    queries = []
+    requested = APPS + [item for item in MORE if item[-1]]
+    for i, (name, *_, versioned) in enumerate(requested):
+        fields = ["isPrivate"]
+        if versioned:
+            fields.append("latestRelease { tagName }")
+        if name in featured:
+            fields.append("stargazerCount primaryLanguage { name color }")
+        queries.append(f'p{i}: repository(owner:"{LOGIN}",name:"{name}") {{ {" ".join(fields)} }}')
+    calendar, data = fetch_calendar(start, now, "\n".join(queries))
     days = daily_counts(calendar, start, now.date())
     releases = {}
-    for i, name in enumerate(versioned):
+    stats = {}
+    for i, (name, *_, versioned) in enumerate(requested):
         repo = data[f"p{i}"]
-        if not repo["isPrivate"] and repo["latestRelease"]:
+        if not repo or repo["isPrivate"]:
+            raise ValueError(f"Public repository unavailable for {name}")
+        if versioned and repo["latestRelease"]:
             releases[name] = repo["latestRelease"]["tagName"]
+        if name in featured:
+            stats[name] = app_stats(name, repo)
     return {
         "months": monthly_counts(days),
         "today": now.date(),
         "releases": releases,
+        "stats": stats,
         "streak": current_streak(days, now.date()),
     }
 
@@ -191,11 +226,31 @@ def section(phone, apps):
     return svg(w, 56, label, "\n".join(body))
 
 
-def project(phone, *, item, featured, tag, last):
+def app_metadata(stats, phone):
+    """Two aligned columns on desktop, a compact line below the summary on phones."""
+    x, y, star = (71, 104, 178) if phone else (577, 42, 665)
+    parts = []
+    if stats.language:
+        parts += [
+            f'<circle cx="{x + 5}" cy="{y - 1}" r="5" fill="{html.escape(stats.color)}"/>',
+            text(x + 17, y + 4, stats.language, 15, 500, "#d4d1e3"),
+        ]
+    parts += [
+        (
+            f'<path transform="translate({star} {y - 10})" fill="#ffbc68" '
+            'd="M7 0h4v4h2v2h5v3h-2v2h-3v3h2v4h-3v-2H10v-1H8v1H6v2H3v-4h2v-3H2V9H0V6h5V4h2Z"/>'
+        ),
+        text(star + 25, y + 4, f"{stats.stars:,}", 15, 600, "#f4eddc"),
+    ]
+    return "".join(parts)
+
+
+def project(phone, *, item, stats, tag, last):
+    featured = stats is not None
     _, name, mark, lines, _ = item
     summary = " ".join(lines)
     w, m = (400, 22) if phone else (900, 40)
-    h = (96 if featured else 88) if phone else (82 if featured else 54)
+    h = (121 if featured else 88) if phone else (82 if featured else 54)
     size = (36 if phone else 44) if featured else 24
     x = m + (49 if phone else 63) if featured else m + (39 if phone else 40)
     body = [
@@ -211,6 +266,8 @@ def project(phone, *, item, featured, tag, last):
         body += [text(x, 34, name, 23, 700), text(x, 59, summary, 17, 400, "#c2bfd2")]
     else:
         body += [text(x, 33, name, 18, 650), text(238, 33, summary, 16, 400, "#c2bfd2")]
+    if featured:
+        body.append(app_metadata(stats, phone))
     if tag and len(tag) <= (10 if phone else 13):
         tx = w - m - 79
         width = 18 + 8 * len(tag)
@@ -231,7 +288,10 @@ def project(phone, *, item, featured, tag, last):
         ]
     if not last:
         body.append(f'<path d="M{m} {h - 0.5}H{w - m}" stroke="#252531"/>')
-    return svg(w, h, name + " — " + summary, "\n".join(body))
+    title = name + " — " + summary
+    if featured:
+        title += " " + stats.label
+    return svg(w, h, title, "\n".join(body))
 
 
 def calendar_start(today):
@@ -391,7 +451,7 @@ def skyline(phone, months, today, streak):
     return svg(w, h, f"{title} — {subtitle} · {streak_label(streak)}", "\n".join(body))
 
 
-def render(months, today, releases, streak):
+def render(months, today, releases, streak, stats):
     files = {}
     markup = ['<p align="center">']
 
@@ -428,7 +488,9 @@ def render(months, today, releases, streak):
         hero,
         SITE,
     )
-    for featured, group in [(True, APPS), (False, MORE)]:
+    # Python's stable sort preserves the catalog order on ties.
+    ranked = sorted(APPS, key=lambda item: stats[item[0]].stars, reverse=True)
+    for featured, group in [(True, ranked), (False, MORE)]:
         picture(
             "apps" if featured else "more",
             "Featured apps" if featured else "More projects",
@@ -438,10 +500,14 @@ def render(months, today, releases, streak):
             repo, name, _, lines, _ = item
             summary = " ".join(lines)
             tag = releases.get(repo, "")
+            details = stats[repo] if featured else None
+            alt = " ".join(filter(None, [name, tag, "—", summary]))
+            if details:
+                alt += " " + details.label + "."
             picture(
                 "project-" + repo,
-                " ".join(filter(None, [name, tag, "—", summary])),
-                partial(project, item=item, featured=featured, tag=tag, last=item == group[-1]),
+                alt,
+                partial(project, item=item, stats=details, tag=tag, last=item == group[-1]),
                 f"{GITHUB}/{repo}",
             )
     counts = ", ".join(f"{month:%b} {count:,}" for month, count in months.items())
