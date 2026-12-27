@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="56" viewBox="0 0 400 56" preserveAspectRatio="none" role="img"
+ font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" fill="#fffaf5">
+<title>Featured apps</title>
+<rect width="100%" height="100%" fill="#0b0b13"/>
+<g transform="translate(22 18) scale(0.9167)" fill="none" stroke="none" stroke-width="2"><path fill="#ff8950" d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></g>
+<text x="56" y="37" font-size="23" font-weight="700" fill="#fffaf5" letter-spacing="-.35" >Featured apps</text>
+<path d="M22 55H378" stroke="#33313e"/>
+</svg>

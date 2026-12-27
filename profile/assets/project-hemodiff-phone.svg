@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="96" viewBox="0 0 400 96" preserveAspectRatio="none" role="img"
+ font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" fill="#fffaf5">
+<title>hemodiff — Diff text, folders, Git changes, images, PDFs and CSV files.</title>
+<rect width="100%" height="100%" fill="#0b0b13"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9ImhlbW9kaWZmIj4KICA8dGl0bGU+aGVtb2RpZmY8L3RpdGxlPgogIDxnIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICA8cGF0aCBmaWxsPSIjRkYzNDQ4IiBkPSJNMCAyN0EyNyAyNyAwIDEgMSA1NCAyN0M1NCA1NSAxMCA1MSAwIDg3Wk0xMyAyMi41SDQxVjMxLjVIMTNaIi8+CiAgICA8cGF0aCBmaWxsPSIjRkZGNEU5IiB0cmFuc2Zvcm09InJvdGF0ZSgxODAgNDggNDgpIiBkPSJNMCAyN0EyNyAyNyAwIDEgMSA1NCAyN0M1NCA1NSAxMCA1MSAwIDg3Wk0yMi41IDEzSDMxLjVWMjIuNUg0MVYzMS41SDMxLjVWNDFIMjIuNVYzMS41SDEzVjIyLjVIMjIuNVoiLz4KICA8L2c+Cjwvc3ZnPgo=" x="22" y="13" width="36" height="36"/>
+<g transform="translate(357 17) scale(0.8750)" fill="none" stroke="#c4c1d8" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></g>
+<text x="71" y="35" font-size="21" font-weight="700" fill="#fffaf5" letter-spacing="-.35" >hemodiff</text>
+<text x="71" y="59" font-size="16" font-weight="400" fill="#c2bfd2" letter-spacing="-.35" >Diff text, folders, Git changes,</text>
+<text x="71" y="79" font-size="16" font-weight="400" fill="#c2bfd2" letter-spacing="-.35" >images, PDFs and CSV files.</text>
+<rect x="266.0" y="13" width="66" height="26" rx="6" fill="#181821" stroke="#343441"/>
+<text x="299" y="31" font-size="13" font-weight="500" fill="#dbd8e7" letter-spacing="-.35" text-anchor="middle" font-family="Menlo, Consolas, monospace">v0.2.0</text>
+<path d="M22 95.5H378" stroke="#252531"/>
+</svg>

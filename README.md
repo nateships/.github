@@ -10,4 +10,16 @@ Default community health files for all `nateships` repositories. A repository th
 | `CONTRIBUTING.md` | Contributing link on new issues and pull requests |
 | `.github/ISSUE_TEMPLATE/` | Bug and feature forms, blank issues allowed |
 
-`profile/README.md` is the account profile page. `profile/build.py` renders the terminal picture from live GitHub data, and the `profile` workflow reruns it every six hours.
+## Profile
+
+[The profile](https://github.com/nateships) uses the pixel-art desk from [nateships.dev](https://nateships.dev/). The CRT cycles through the three featured apps while Emma watches the skyline. The scene loops every 20 seconds. With reduced motion enabled, it stays at sunset.
+
+Each building in the footer represents seven days, oldest on the left. Its height reflects the sum of GitHub’s daily activity levels, from zero to four per day. The label gives the actual contribution total across the 52 weeks.
+
+The [profile workflow](.github/workflows/profile.yml) uses the repository’s built-in token to fetch the public calendar and latest releases every six hours. It never needs a personal token. If GitHub returns incomplete data the build stops before writing any images.
+
+### Editing the profile
+
+- Edit [desk.svg](profile/art/desk.svg) alongside its two WebP backgrounds. The build embeds them so GitHub can render each SVG as a single image without JavaScript or external requests.
+- Edit `APPS` or `MORE` in [build.py](profile/build.py). Each entry provides the repository, display name, icon, two short lines of copy and whether to show a release tag. The desktop layout joins the two lines.
+- Run `python3 -B -m unittest discover -s profile` offline. The workflow runs `python3 profile/build.py` on merge to regenerate [profile/README.md](profile/README.md) and the desktop and phone pictures under `profile/assets/`.

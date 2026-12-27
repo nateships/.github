@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="hemodiff">
+  <title>hemodiff</title>
+  <g fill-rule="evenodd">
+    <path fill="#FF3448" d="M0 27A27 27 0 1 1 54 27C54 55 10 51 0 87ZM13 22.5H41V31.5H13Z"/>
+    <path fill="#FFF4E9" transform="rotate(180 48 48)" d="M0 27A27 27 0 1 1 54 27C54 55 10 51 0 87ZM22.5 13H31.5V22.5H41V31.5H31.5V41H22.5V31.5H13V22.5H22.5Z"/>
+  </g>
+</svg>
