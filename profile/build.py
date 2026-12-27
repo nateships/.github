@@ -72,12 +72,28 @@ MORE = [
 def fetch():
     """The workflow uses the repository token, never an owner's personal token."""
     now = dt.datetime.now(dt.timezone.utc)
-    start = calendar_start(now.date()).isoformat()
+    start = calendar_start(now.date())
     versioned = [r for r, *_, show in APPS + MORE if show]
     repos = "\n".join(
         f'p{i}: repository(owner:"{LOGIN}",name:"{r}") {{ isPrivate latestRelease {{ tagName }} }}'
         for i, r in enumerate(versioned)
     )
+    calendar, data = fetch_calendar(start, now, repos)
+    days = daily_counts(calendar, start, now.date())
+    releases = {}
+    for i, name in enumerate(versioned):
+        repo = data[f"p{i}"]
+        if not repo["isPrivate"] and repo["latestRelease"]:
+            releases[name] = repo["latestRelease"]["tagName"]
+    return {
+        "months": monthly_counts(days),
+        "today": now.date(),
+        "releases": releases,
+        "streak": current_streak(days, now.date()),
+    }
+
+
+def fetch_calendar(start, now, repos=""):
     query = f"""{{
       user(login:"{LOGIN}") {{
         contributionsCollection(from:"{start}T00:00:00Z",to:"{now:%Y-%m-%dT%H:%M:%SZ}") {{
@@ -97,12 +113,7 @@ def fetch():
         raise RuntimeError("GitHub returned incomplete data. Kept the previous profile.")
     data = result["data"]
     calendar = data["user"]["contributionsCollection"]["contributionCalendar"]
-    releases = {}
-    for i, name in enumerate(versioned):
-        repo = data[f"p{i}"]
-        if not repo["isPrivate"] and repo["latestRelease"]:
-            releases[name] = repo["latestRelease"]["tagName"]
-    return {"months": monthly_counts(calendar, now.date()), "today": now.date(), "releases": releases}
+    return calendar, data
 
 
 def embedded(name):
@@ -229,24 +240,45 @@ def calendar_start(today):
     return dt.date(year, index + 1, 1)
 
 
-def monthly_counts(calendar, today):
-    start = calendar_start(today)
+def daily_counts(calendar, start, today):
     days = {
         dt.date.fromisoformat(d["date"]): d["contributionCount"]
         for week in calendar["weeks"]
         for d in week["contributionDays"]
     }
-    totals = {}
     for offset in range((today - start).days + 1):
         date = start + dt.timedelta(days=offset)
         count = days.get(date)
         if not isinstance(count, int) or count < 0:
             raise ValueError(f"No contribution count for {date}")
-        month = date.replace(day=1)
-        totals[month] = totals.get(month, 0) + count
-    if sum(totals.values()) != calendar["totalContributions"]:
+    if len(days) != (today - start).days + 1 or sum(days.values()) != calendar["totalContributions"]:
         raise ValueError("Calendar dates and total disagree")
+    return days
+
+
+def monthly_counts(days):
+    totals = {}
+    for date in sorted(days):
+        month = date.replace(day=1)
+        totals[month] = totals.get(month, 0) + days[date]
     return totals
+
+
+def current_streak(days, today):
+    """Count active calendar days, allowing today to remain open until midnight UTC."""
+    day = dt.timedelta(days=1)
+    cursor = today if days[today] else today - day
+    end = cursor
+    while True:
+        if cursor not in days:
+            # A continuous run can extend beyond the twelve months in the chart.
+            start = cursor - 364 * day
+            through = dt.datetime.combine(cursor, dt.time.max, tzinfo=dt.timezone.utc)
+            calendar, _ = fetch_calendar(start, through)
+            days = daily_counts(calendar, start, cursor)
+        if not days[cursor]:
+            return (end - cursor).days
+        cursor -= day
 
 
 def period(months, today):
@@ -279,7 +311,23 @@ def tower(center, base, height, index, phone):
     )
 
 
-def skyline(phone, months, today):
+def streak_label(count):
+    return f"{count:,}-day streak" if count else "No active streak"
+
+
+def streak_mark(x, count):
+    if not count:
+        return text(x, 40, streak_label(count), 16, 500, "#c9c6d9")
+    return (
+        f'<g transform="translate({x} 20)">'
+        '<path fill="#ff6745" d="M8 0h4v3h3v4h2v3h2V7h2v10h-2v3h-3v3H5v-2H2v-4H0v-6h3V8h2v4h2V8h2V4H8Z"/>'
+        '<path fill="#ffaf4a" d="M10 7h2v3h2v3h2v3h2v3h-2v2h-3v2H7v-2H5v-2H3v-5h3v2h2v-4h2Z"/>'
+        '<path class="ember" fill="#fff1bb" d="M10 14h2v3h2v4h-2v2H8v-2H7v-3h3Z"/>'
+        "</g>" + text(x + 29, 40, streak_label(count), 17, 650, "#ffad70")
+    )
+
+
+def skyline(phone, months, today, streak):
     # Both phone rows share a single linear scale and a zero baseline.
     w, margin, columns, plot = (400, 22, 6, 108) if phone else (900, 40, 12, 148)
     step = (w - 2 * margin) / columns
@@ -296,12 +344,15 @@ def skyline(phone, months, today):
 <style>
 @media(prefers-reduced-motion:no-preference){
   .lit{animation:lights 6s steps(1) infinite}
+  .ember{animation:glow 1.5s steps(2) infinite}
+  @keyframes glow{50%{transform:translateY(-2px);opacity:.68}}
   @keyframes lights{28%{opacity:.15} 43%{opacity:1}}
 }
 </style>""",
         f'<rect y="-15" width="{w}" height="{h + 15}" rx="14" fill="#0b0b13"/>',
         icon("chart", margin, 22, 22),
-        text(margin + 34, 41, title, 23, 700),
+        text(margin + 34, 41, "Contributions" if phone else title, 23, 700),
+        streak_mark(220 if phone else 333, streak),
         text(
             margin if phone else w - margin,
             69 if phone else 40,
@@ -337,10 +388,10 @@ def skyline(phone, months, today):
             ),
             text(center, base + 26, month.strftime("%b"), 16, 500, "#d2cfe4", 'text-anchor="middle"'),
         ]
-    return svg(w, h, f"{title} — {subtitle}", "\n".join(body))
+    return svg(w, h, f"{title} — {subtitle} · {streak_label(streak)}", "\n".join(body))
 
 
-def render(months, today, releases):
+def render(months, today, releases, streak):
     files = {}
     markup = ['<p align="center">']
 
@@ -396,8 +447,8 @@ def render(months, today, releases):
     counts = ", ".join(f"{month:%b} {count:,}" for month, count in months.items())
     picture(
         "skyline",
-        f"Monthly contributions, {period(months, today)}. {sum(months.values()):,} total. {counts}.",
-        partial(skyline, months=months, today=today),
+        f"{streak_label(streak)}. Monthly contributions, {period(months, today)}. {sum(months.values()):,} total. {counts}.",
+        partial(skyline, months=months, today=today, streak=streak),
         f"{GITHUB}/.github#profile",
     )
     markup += [
