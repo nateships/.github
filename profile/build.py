@@ -19,8 +19,6 @@ GITHUB = f"https://github.com/{LOGIN}"
 RAW = f"https://raw.githubusercontent.com/{LOGIN}/.github/main/profile/assets/"
 SVG = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG)
-LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
-
 # Repository, display name, artwork, summary, show latest release
 APPS = [
     (
@@ -74,7 +72,7 @@ MORE = [
 def fetch():
     """The workflow uses the repository token, never an owner's personal token."""
     now = dt.datetime.now(dt.timezone.utc)
-    start = (now.date() - dt.timedelta(days=363)).isoformat()
+    start = calendar_start(now.date()).isoformat()
     versioned = [r for r, *_, show in APPS + MORE if show]
     repos = "\n".join(
         f'p{i}: repository(owner:"{LOGIN}",name:"{r}") {{ isPrivate latestRelease {{ tagName }} }}'
@@ -83,7 +81,7 @@ def fetch():
     query = f"""{{
       user(login:"{LOGIN}") {{
         contributionsCollection(from:"{start}T00:00:00Z",to:"{now:%Y-%m-%dT%H:%M:%SZ}") {{
-          contributionCalendar {{ totalContributions weeks {{ contributionDays {{ date contributionLevel }} }} }}
+          contributionCalendar {{ totalContributions weeks {{ contributionDays {{ date contributionCount }} }} }}
         }}
       }}
       {repos}
@@ -99,16 +97,12 @@ def fetch():
         raise RuntimeError("GitHub returned incomplete data. Kept the previous profile.")
     data = result["data"]
     calendar = data["user"]["contributionsCollection"]["contributionCalendar"]
-    days = [d for week in calendar["weeks"] for d in week["contributionDays"]]
-    levels = [
-        LEVELS.index(d["contributionLevel"]) for d in days if start <= d["date"] <= now.date().isoformat()
-    ]
     releases = {}
     for i, name in enumerate(versioned):
         repo = data[f"p{i}"]
         if not repo["isPrivate"] and repo["latestRelease"]:
             releases[name] = repo["latestRelease"]["tagName"]
-    return {"total": calendar["totalContributions"], "levels": levels, "releases": releases}
+    return {"months": monthly_counts(calendar, now.date()), "today": now.date(), "releases": releases}
 
 
 def embedded(name):
@@ -125,15 +119,14 @@ def hero(phone):
         root.attrib.update(width="400", height="388", viewBox="0 0 400 388")
         root.find(".//*[@id='frame']/*").set("d", "M0 388V14Q0 0 14 0H386Q400 0 400 14V388Z")
         root.find(".//*[@id='scene']").set("transform", "translate(-310 107) scale(.367)")
-        root.find(".//*[@id='wordmark']").set("transform", "translate(23 21) scale(3.25)")
+        root.find(".//*[@id='wordmark']").set("transform", "translate(59 19) scale(3.62)")
         root.find(".//*[@fill='url(#fade)']").set("y", "333")
         intro = root.find(".//*[@id='intro']")
         intro.clear()
         intro.append(
             ET.fromstring("""
           <g fill="#e5e1f6" font-size="17.4" letter-spacing="-.4">
-            <text x="23" y="90">I ship open source apps and developer tools.</text>
-            <path d="M350 53l20 -20m-19 0h19v19" stroke="#ff8950" stroke-width="3" fill="none"/>
+            <text x="200" y="90" text-anchor="middle">I ship open source apps and developer tools.</text>
           </g>""")
         )
     return ET.tostring(root, encoding="unicode")
@@ -155,6 +148,7 @@ def text(x, y, label, size, weight=400, fill="#fffaf5", extra=""):
 
 
 ICONS = {
+    "chart": '<path fill="#ff8950" d="M2 13h5v9H2zm8-10h5v19h-5zm8 5h5v14h-5z"/>',
     "apps": '<path fill="#ff8950" d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/>',
     "folder": '<path fill="#ff8950" fill-rule="evenodd" d="M1 4h9v2h2v1h10v2h1v10h-1v2H2v-2H1zm2 6v8h18v-8z"/>',
     "server": '<path d="M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1"/>',
@@ -167,7 +161,7 @@ ICONS = {
 def icon(name, x, y, size):
     if name not in ICONS:
         return f'<image href="{embedded(name)}" x="{x}" y="{y}" width="{size}" height="{size}"/>'
-    stroke = "none" if name in ("apps", "folder") else "#c4c1d8"
+    stroke = "none" if name in ("apps", "folder", "chart") else "#c4c1d8"
     return (
         f'<g transform="translate({x} {y}) scale({size / 24:.4f})" fill="none" '
         f'stroke="{stroke}" stroke-width="2">{ICONS[name]}</g>'
@@ -229,61 +223,124 @@ def project(phone, *, item, featured, tag, last):
     return svg(w, h, name + " — " + summary, "\n".join(body))
 
 
-def skyline(phone, levels, total):
-    """One building per week. Its floors sum the seven public activity levels."""
-    w, m = (400, 22) if phone else (900, 40)
-    h = 165
+def calendar_start(today):
+    """First day of the oldest of 12 months, including this month to date."""
+    year, index = divmod(today.year * 12 + today.month - 12, 12)
+    return dt.date(year, index + 1, 1)
+
+
+def monthly_counts(calendar, today):
+    start = calendar_start(today)
+    days = {
+        dt.date.fromisoformat(d["date"]): d["contributionCount"]
+        for week in calendar["weeks"]
+        for d in week["contributionDays"]
+    }
+    totals = {}
+    for offset in range((today - start).days + 1):
+        date = start + dt.timedelta(days=offset)
+        count = days.get(date)
+        if not isinstance(count, int) or count < 0:
+            raise ValueError(f"No contribution count for {date}")
+        month = date.replace(day=1)
+        totals[month] = totals.get(month, 0) + count
+    if sum(totals.values()) != calendar["totalContributions"]:
+        raise ValueError("Calendar dates and total disagree")
+    return totals
+
+
+def period(months, today):
+    first = next(iter(months))
+    start = first.strftime("%b 1" if first.year == today.year else "%b 1, %Y")
+    return f"{start} – {today:%b} {today.day}, {today.year}"
+
+
+def tower(center, base, height, index, phone):
+    """The roof is the exact top of the bar. Windows stay inside the data mark."""
+    if height == 0:
+        return ""
+    half = 18 if phone else 22
+    x = center - half
+    roof = base - height
+    width = half * 2
+    lit = []
+    flicker = []
+    for y in range(roof + 6, base - 3, 7):
+        for col in range(x + 5, x + width - 5, 7):
+            seed = (col * 23 + y * 17 + index * 3 + col * y) % 29
+            if seed < 18:
+                pixels = flicker if seed < 3 else lit
+                pixels.append(f"M{col} {y}h4v3h-4Z")
+    return (
+        f'<rect x="{x}" y="{roof}" width="{width}" height="{height}" fill="#372342"/>'
+        f'<path d="M{x} {roof}h{width}" stroke="#ff925e" stroke-width="2"/>'
+        f'<path d="{"".join(lit)}" fill="#ff9f60"/>'
+        f'<path class="lit" style="animation-delay:-{index * 1.3:.1f}s" d="{"".join(flicker)}" fill="#ffda93"/>'
+    )
+
+
+def skyline(phone, months, today):
+    # Both phone rows share a single linear scale and a zero baseline.
+    w, margin, columns, plot = (400, 22, 6, 108) if phone else (900, 40, 12, 148)
+    step = (w - 2 * margin) / columns
+    peak = max(1, *months.values())
+    h = 452 if phone else 300
+    title = "Monthly contributions"
+    subtitle = f"{sum(months.values()):,} total · {period(months, today)}"
     body = [
         """<defs>
-<linearGradient id="sky" x2="0" y2="1">
-<stop stop-color="#0b0b13"/><stop offset=".52" stop-color="#201638"/><stop offset="1" stop-color="#a23e59"/>
+<linearGradient id="dusk" x2="0" y2="1">
+<stop stop-color="#0b0b13"/><stop offset=".7" stop-color="#1d1432"/><stop offset="1" stop-color="#582944"/>
 </linearGradient>
-<clipPath id="clip"><rect y="-15" width="100%" height="180" rx="14"/></clipPath>
 </defs>
 <style>
 @media(prefers-reduced-motion:no-preference){
   .lit{animation:lights 6s steps(1) infinite}
-  @keyframes lights{28%{opacity:.25} 43%{opacity:1}}
+  @keyframes lights{28%{opacity:.15} 43%{opacity:1}}
 }
-</style>
-<g clip-path="url(#clip)">
-<rect width="100%" height="100%" fill="url(#sky)"/>"""
+</style>""",
+        f'<rect y="-15" width="{w}" height="{h + 15}" rx="14" fill="#0b0b13"/>',
+        icon("chart", margin, 22, 22),
+        text(margin + 34, 41, title, 23, 700),
+        text(
+            margin if phone else w - margin,
+            69 if phone else 40,
+            subtitle,
+            16,
+            450,
+            "#c9c6d9",
+            "" if phone else 'text-anchor="end"',
+        ),
     ]
-    label = f"{total:,} contributions"
-    body += [
-        text(m, 40, label, 20 if phone else 23, 700),
-        text(w - m, 39, "Last 52 weeks", 15 if phone else 17, 500, "#c2bfd2", 'text-anchor="end"'),
-    ]
-    step = w / 52
-    for i in range(52):
-        floors = sum(levels[i * 7 : i * 7 + 7])
-        left, right = round(i * step), round((i + 1) * step) - 1
-        y = h - 6 - floors * 4
-        color = ("#181430", "#110e24", "#1a1129", "#0c0a1e")[i % 4]
-        body.append(f'<path fill="{color}" d="M{left} {h}V{y}H{right}V{h}Z"/>')
-        if floors >= 8 and i % 3:
-            mid = (left + right) // 2
-            body.append(
-                f'<path stroke="{color}" stroke-width="2" d="M{mid} {y}v-11"/>'
-                f'<rect x="{mid - 1}" y="{y - 12}" width="2" height="3" fill="#ff6859"/>'
-            )
-        windows = []
-        for j in range(floors):
-            for col in range(1 if phone else 3):
-                if (i * 17 + j * 7 + col * 11 + i * j) % 19 < 10:
-                    windows.append(f"M{left + 2 + col * 5} {y + 4 + j * 4}h3v2h-3Z")
-        if windows:
-            tint = ("#ff9652", "#ffcb7c", "#ff7055")[i % 3]
-            body.append(
-                f'<path class="lit" style="animation-delay:-{i * 13 % 59 / 10}s" fill="{tint}" d="{"".join(windows)}"/>'
-            )
-    body.append("</g>")
-    return svg(w, h, label + " in the last 52 weeks", "\n".join(body))
+    for index, (month, count) in enumerate(months.items()):
+        row, col = divmod(index, columns)
+        base = 218 + row * 178 if phone else 246
+        center = round(margin + step * (col + 0.5))
+        height = max(1, round(count * plot / peak)) if count else 0
+        if col == 0:
+            body.append(f'<rect y="{base - plot}" width="{w}" height="{plot}" fill="url(#dusk)"/>')
+            for y in (base - plot // 2, base - plot):
+                body.append(
+                    f'<path d="M{margin} {y}H{w - margin}" stroke="#41344f" stroke-dasharray="3 5"/>'
+                )
+            body.append(f'<path d="M{margin} {base}H{w - margin}" stroke="#74506a"/>')
+        body += [
+            tower(center, base, height, index, phone),
+            text(
+                center,
+                base - height - 10,
+                f"{count:,}",
+                15 if phone else 16,
+                650,
+                "#fff4e7",
+                'text-anchor="middle"',
+            ),
+            text(center, base + 26, month.strftime("%b"), 16, 500, "#d2cfe4", 'text-anchor="middle"'),
+        ]
+    return svg(w, h, f"{title} — {subtitle}", "\n".join(body))
 
 
-def render(total, levels, releases):
-    if len(levels) != 364 or not all(0 <= n <= 4 for n in levels) or total < 0:
-        raise ValueError("Incomplete contribution calendar")
+def render(months, today, releases):
     files = {}
     markup = ['<p align="center">']
 
@@ -316,7 +373,7 @@ def render(total, levels, releases):
 
     picture(
         "desk",
-        "nateships.dev — I ship open source apps and developer tools. Emma sits by my computer at sunset.",
+        "nateships — I ship open source apps and developer tools. Emma sits by my computer at sunset.",
         hero,
         SITE,
     )
@@ -336,17 +393,18 @@ def render(total, levels, releases):
                 partial(project, item=item, featured=featured, tag=tag, last=item == group[-1]),
                 f"{GITHUB}/{repo}",
             )
+    counts = ", ".join(f"{month:%b} {count:,}" for month, count in months.items())
     picture(
         "skyline",
-        f"{total:,} contributions in the last 52 weeks. Each building shows one week of GitHub activity.",
-        lambda phone: skyline(phone, levels, total),
-        GITHUB + "?tab=repositories",
+        f"Monthly contributions, {period(months, today)}. {sum(months.values()):,} total. {counts}.",
+        partial(skyline, months=months, today=today),
+        f"{GITHUB}/.github#profile",
     )
     markup += [
         "</p>",
         "",
         (
-            f'<sub><a href="{SITE}">nateships.dev</a> · <a href="https://nate.cx">nate.cx</a> · '
+            '<sub><a href="https://nate.cx">nate.cx</a> · '
             f'<a href="{GITHUB}/.github#profile">How this profile works</a></sub>'
         ),
     ]
