@@ -180,7 +180,7 @@
     </g>
   </g>
   <rect y="333" width="100%" height="55" fill="url(#fade)" />
-  <g id="wordmark" fill="#fff4e7" transform="translate(23 21) scale(3.25)">
+  <g id="wordmark" fill="#fff4e7" transform="translate(59 19) scale(3.62)">
   <path d="M0 3h6v1h1v7H5V5H2v6H0z" />
   <path fill-rule="evenodd" d="M9 3h5v1h1v7H9v-1H8V7h1V6h4V5H9zm1 5v1h3V8z" />
   <path d="M18 1h2v2h3v2h-3v4h3v2h-4v-1h-1V5h-2V3h2z" />
@@ -192,7 +192,6 @@
   <path class="cursor" fill="#ff8546" d="M70 9h8v2h-8z" />
   </g>
   <g><g fill="#e5e1f6" font-size="17.4" letter-spacing="-.4">
-            <text x="23" y="90">I ship open source apps and developer tools.</text>
-            <path d="M350 53l20 -20m-19 0h19v19" stroke="#ff8950" stroke-width="3" fill="none" />
+            <text x="200" y="90" text-anchor="middle">I ship open source apps and developer tools.</text>
           </g></g></g>
 </svg>
