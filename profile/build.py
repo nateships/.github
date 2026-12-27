@@ -537,14 +537,15 @@ def project(index, repo, theme, phone):
         tx = x0 + 9
         text = (f'<text x="{tx:.1f}" y="{sh + 19}" font-size="14" font-weight="800" fill="{t["strong"]}">{esc(name)}</text>'
                 f'<circle cx="{tx + 4:.1f}" cy="{sh + 33}" r="4" {dot}/>'
-                f'<text x="{tx + 13:.1f}" y="{sh + 37}" font-size="11" fill="{t["dim"]}">{esc(language or "")}</text>')
+                f'<text x="{tx + 13:.1f}" y="{sh + 38}" font-size="13" fill="{t["text"]}">{esc(language or "")}</text>')
     else:
         tx = x0 + sw + 13
-        meta = [language, repo.get("tag"), f'★{repo["stars"]}' if repo.get("stars") else None]
+        meta = " · ".join(s for s in (language, repo.get("tag"), f'★{repo["stars"]}' if repo.get("stars") else None) if s)
+        size = min(12.5, (x0 + cw - tx - 21) / (.61 * max(1, len(meta))))   # a long line shrinks to fit the card
         text = (f'<text x="{tx:.1f}" y="24" font-size="15.5" font-weight="800" fill="{t["strong"]}">{esc(name)}</text>'
-                + "".join(f'<text x="{tx:.1f}" y="{42 + i * 15}" font-size="11.5" fill="{t["text"]}">{esc(s)}</text>' for i, s in enumerate(tagline))
+                + "".join(f'<text x="{tx:.1f}" y="{41 + i * 15}" font-size="12.5" fill="{t["text"]}">{esc(s)}</text>' for i, s in enumerate(tagline))
                 + f'<circle cx="{tx + 4:.1f}" cy="{ch - 14}" r="4" {dot}/>'
-                f'<text x="{tx + 13:.1f}" y="{ch - 10}" font-size="10.5" fill="{t["dim"]}">{esc(" · ".join(s for s in meta if s))}</text>')
+                f'<text x="{tx + 13:.1f}" y="{ch - 10}" font-size="{size:.1f}" fill="{t["text"]}">{esc(meta)}</text>')
     css = """
 @keyframes hop{0%,8%,100%{transform:none}4%{transform:translateY(-6px)}}
 .hop{animation:hop 6s ease-in-out infinite}
