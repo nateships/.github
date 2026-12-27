@@ -14,7 +14,9 @@ Default community health files for all `nateships` repositories. A repository th
 
 [The profile](https://github.com/nateships) uses the pixel-art desk from [nateships.dev](https://nateships.dev/). The CRT cycles through the three featured apps while Emma watches the skyline. The scene loops every 20 seconds. With reduced motion enabled, it stays at sunset.
 
-Each building in the footer represents seven days, oldest on the left. Its height reflects the sum of GitHub’s daily activity levels, from zero to four per day. The label gives the actual contribution total across the 52 weeks.
+Each building shows one calendar month. Its height and the number above it show the sum of GitHub’s daily contribution counts for that month. The date range ends today, so the last month is still in progress. On phones the same twelve months wrap onto two rows with a shared scale.
+
+The streak counts consecutive days with at least one contribution on the public GitHub calendar. Today counts once it has activity. Until then, the streak can run through yesterday. The build uses UTC dates and checks earlier calendar pages when a streak starts before the chart.
 
 The [profile workflow](.github/workflows/profile.yml) uses the repository’s built-in token to fetch the public calendar and latest releases every six hours. It never needs a personal token. If GitHub returns incomplete data the build stops before writing any images.
 
