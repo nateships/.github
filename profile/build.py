@@ -222,7 +222,7 @@ def calendar(contrib, x0, y0, width, t):
 def pipeline(w, y, base, releases, t, phone):
     """Commits leave their branches, pass the checks, and ship."""
     X = dict(b=132, bw=54, f=212, fw=62, s=302, sw=56, end=w - 20) if phone else dict(b=282, bw=82, f=430, fw=86, s=584, sw=90, end=w - 24)
-    s0, lane = 24, 29
+    s0, lane = 24, 26
     size = 11 if phone else 13
     ex = X["b"] - (14 if phone else 34)                         # where branches are merged
     trunk = f"M{s0} {y}H{X['b']}"
@@ -324,35 +324,34 @@ def hero(user, contrib, releases, theme, phone):
         out.append(f'<text x="24" y="60" font-size="12.5" fill="{t["dim"]}">{esc(" · ".join(who))}</text>')
     else:
         out.append(f'<text x="{w - 24}" y="36" text-anchor="end" font-size="13" fill="{t["dim"]}">{esc(" · ".join(who))}</text>')
-    cal_y = 78 if phone else 60
-    cells, cal_h = calendar(contrib, 24, cal_y, w - 46, t)
+    cal_y = 72 if phone else 52
+    cells, cal_h = calendar(contrib, 24, cal_y, w - 46 if phone else 500, t)
     out.append(cells)
-    pipe_y = cal_y + cal_h + (56 if phone else 62)
-    pipe_y = round(pipe_y)
-    base = pipe_y + (150 if phone else 158)
-    out.append(weekly(weeks, 24, w - 48 - 24, pipe_y + 48, base, t))
-    out.append(f'<path d="M24 {base}H{w - (36 if phone else 40)}" stroke="{t["wire"]}" stroke-width="2"/>')
-    out.append(pipeline(w, pipe_y, base, releases, t, phone))
 
-    panel_y = base + 32
-    h = panel_y + (118 if phone else 62)
     streak, longest = contrib["streak"]
     updated = dt.datetime.now(dt.timezone.utc).strftime("%b %-d, %Y")
-    stats = [(f'{contrib["total"]:,}', "contributions, 52w", None),
+    stats = [(f'{contrib["total"]:,}', "last 52w", None),
              (f'{contrib["total"] - contrib["private"]:,}', "public", "public"),
              (f'{contrib["private"]:,}', "private", "private"),
              (f"{streak} days", "streak", None),
              (f"{longest} days", "best streak", None),
              (updated, "last build", None)]
-    cols = 3 if phone else 6
-    xs = (24, 184, 304) if phone else (24, 200, 324, 448, 572, 740)
-    for i, (big, small, key) in enumerate(stats):
-        x, y = xs[i % cols], panel_y + 27 + (i // cols) * 52
+    if phone:                                                   # one row under the calendar
+        spots = [(x, cal_y + cal_h + 22) for x in (24, 126, 226, 334)]
+    else:                                                       # two rows beside it
+        spots = [(x, cal_y + 12 + row * 37) for row in (0, 1) for x in (556, 656, 756)]
+    for (big, small, key), (x, y) in zip(stats, spots):
         if key:
-            out.append(f'<rect x="{x}" y="{y - 11}" width="11" height="11" rx="2" fill="{t[key]}"/>')
-        out.append(f'<text x="{x + (17 if key else 0)}" y="{y}" font-size="{14 if phone else 15}" font-weight="700" fill="{t["strong"]}">{esc(big)}</text>'
-                   f'<text x="{x}" y="{y + 18}" font-size="11" fill="{t["dim"]}">{esc(small)}</text>')
-    out.append(f'<path d="M0 {panel_y}H{w}" stroke="{t["border"]}"/>')
+            out.append(f'<rect x="{x}" y="{y - 10:.1f}" width="10" height="10" rx="2" fill="{t[key]}"/>')
+        out.append(f'<text x="{x + (15 if key else 0)}" y="{y:.1f}" font-size="14" font-weight="700" fill="{t["strong"]}">{esc(big)}</text>'
+                   f'<text x="{x}" y="{y + 15:.1f}" font-size="10.5" fill="{t["dim"]}">{esc(small)}</text>')
+
+    pipe_y = round(cal_y + cal_h + (88 if phone else 48))
+    base = pipe_y + (100 if phone else 98)
+    h = base + 26
+    out.append(weekly(weeks, 24, w - 48 - 24, pipe_y + 42, base, t))
+    out.append(f'<path d="M24 {base}H{w - (36 if phone else 40)}" stroke="{t["wire"]}" stroke-width="2"/>')
+    out.append(pipeline(w, pipe_y, base, releases, t, phone))
 
     css = f"""
 @keyframes type{{from{{clip-path:inset(0 100% 0 0)}}}}
@@ -388,22 +387,25 @@ def shipped(releases, theme, phone):
     rng = random.Random(7)
     now = dt.datetime.now(dt.timezone.utc)
     w = 440 if phone else 880
-    cw, ch = (14.2, 24) if phone else (18, 28)
+    cw, ch = (14.2, 22) if phone else (15.5, 21)
     cols = [("PROJECT", 13), ("VERSION", 8), ("DATE", 6)] + ([] if phone else [("STATUS", 7)])
-    gap = 9 if phone else 34
-    pad = (w - sum(n for _, n in cols) * cw - gap * (len(cols) - 1)) / 2
-    row_h = ch + 9
-    y0 = 82
-    h = y0 + row_h * len(releases) + 12
+    gap = 9 if phone else 24
+    table = sum(n for _, n in cols) * cw + gap * (len(cols) - 1)
+    pad = (w - table) / 2 if phone else w - 24 - table          # the title sits above the table, or left of it
+    row_h = ch + 6
+    y0 = 58 if phone else 32
+    h = y0 + row_h * len(releases) + 6
+    tx, ty = (pad, 26) if phone else (24, 36)
     out = [f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>',
-           f'<text x="{pad:.1f}" y="36" font-size="17" font-weight="800" letter-spacing="3" fill="{t["strong"]}">SHIPPED</text>',
-           f'<text x="{w - pad:.1f}" y="36" text-anchor="end" font-size="11.5" fill="{t["dim"]}">'
-           + ("latest releases" if phone else "latest releases, straight from GitHub") + "</text>"]
+           f'<text x="{tx:.1f}" y="{ty}" font-size="16" font-weight="800" letter-spacing="3" fill="{t["strong"]}">SHIPPED</text>']
+    if not phone:
+        out.append(f'<text x="24" y="58" font-size="11.5" fill="{t["dim"]}">latest releases,</text>'
+                   f'<text x="24" y="74" font-size="11.5" fill="{t["dim"]}">live from GitHub</text>')
     x = pad
     starts = []
     for name, n in cols:
         starts.append(x)
-        out.append(f'<text x="{x:.1f}" y="68" font-size="11" letter-spacing="1" fill="{t["dim"]}">{name}</text>')
+        out.append(f'<text x="{x:.1f}" y="{y0 - 9}" font-size="10" letter-spacing="1" fill="{t["dim"]}">{name}</text>')
         x += n * cw + gap
     for r, (date, repo, tag) in enumerate(releases):
         when = dt.datetime.fromisoformat(date.replace("Z", "+00:00"))
@@ -417,7 +419,7 @@ def shipped(releases, theme, phone):
                 out.append(f'<rect x="{cx + .8:.1f}" y="{y}" width="{cw - 1.6:.1f}" height="{ch}" rx="2.5" fill="{t["cell"]}"/>')
                 if char == " ":
                     continue
-                delay = .3 + r * .35 + (x - pad) / w * 1.2 + k * .05
+                delay = .3 + r * .35 + (x - pad) / table + k * .05
                 at = f'x="{cx + cw / 2:.1f}" y="{y + ch * .71:.1f}"'
                 for g in range(2):
                     out.append(f'<text class="g" {at} opacity="0" style="animation-delay:{delay + g * .13:.2f}s">{rng.choice(FLAPS)}</text>')
@@ -526,21 +528,23 @@ def project(index, repo, theme, phone):
     name, draw, tagline, language = PROJECTS[index]
     t = THEMES[theme]
     language = language or repo.get("language")
-    w, h = (220, 232) if phone else (440, 158)
-    m, x0 = GAP / 2, (index % 2) * GAP / 2                      # cards sit in pairs, flush with the page edges
+    w, h = (146, 124) if phone else (293, 102)
+    m, x0 = GAP * 2 / 3, (index % 3) * GAP / 3                  # three to a row, flush with the page edges
     cw, ch = w - m, h - GAP
-    sw, sh = (cw, 118) if phone else (182, ch)                  # the drawing
-    tx, ty = (x0 + 13, sh + 25) if phone else (x0 + sw + 20, 39)
-    meta = [s for s in (repo.get("tag"), f'★ {repo["stars"]}' if repo.get("stars") else None) if s]
-    text = (f'<text x="{tx}" y="{ty}" font-size="{17 if phone else 19}" font-weight="800" fill="{t["strong"]}">{esc(name)}</text>'
-            + "".join(f'<text x="{tx}" y="{ty + (20 if phone else 25) + i * 17}" font-size="{12.5 if phone else 13.5}" fill="{t["text"]}">{esc(s)}</text>'
-                      for i, s in enumerate(tagline)))
-    my = ch - 14 if phone else ch - 21
-    if language:
-        text += (f'<circle cx="{tx + 4}" cy="{my - 4}" r="4.500" fill="{LANG.get(language, t["dim"])}"/>'
-                 f'<text x="{tx + 14}" y="{my}" font-size="11.5" fill="{t["dim"]}">{esc(" · ".join([language] + ([] if phone else meta)))}</text>')
-    if phone and meta:
-        text += f'<text x="{x0 + cw - 13}" y="{ty}" text-anchor="end" font-size="11" fill="{t["dim"]}">{esc(meta[0])}</text>'
+    sw, sh = (cw, 68) if phone else (98, ch)                    # the drawing
+    dot = f'fill="{LANG.get(language, t["dim"])}"'
+    if phone:
+        tx = x0 + 9
+        text = (f'<text x="{tx:.1f}" y="{sh + 19}" font-size="14" font-weight="800" fill="{t["strong"]}">{esc(name)}</text>'
+                f'<circle cx="{tx + 4:.1f}" cy="{sh + 33}" r="4" {dot}/>'
+                f'<text x="{tx + 13:.1f}" y="{sh + 37}" font-size="11" fill="{t["dim"]}">{esc(language or "")}</text>')
+    else:
+        tx = x0 + sw + 13
+        meta = [language, repo.get("tag"), f'★{repo["stars"]}' if repo.get("stars") else None]
+        text = (f'<text x="{tx:.1f}" y="24" font-size="15.5" font-weight="800" fill="{t["strong"]}">{esc(name)}</text>'
+                + "".join(f'<text x="{tx:.1f}" y="{42 + i * 15}" font-size="11.5" fill="{t["text"]}">{esc(s)}</text>' for i, s in enumerate(tagline))
+                + f'<circle cx="{tx + 4:.1f}" cy="{ch - 14}" r="4" {dot}/>'
+                f'<text x="{tx + 13:.1f}" y="{ch - 10}" font-size="10.5" fill="{t["dim"]}">{esc(" · ".join(s for s in meta if s))}</text>')
     css = """
 @keyframes hop{0%,8%,100%{transform:none}4%{transform:translateY(-6px)}}
 .hop{animation:hop 6s ease-in-out infinite}
@@ -559,10 +563,10 @@ def project(index, repo, theme, phone):
 """
     used = set(re.findall(r'class="(\w+)', draw(t)))            # keep only the motion this card uses
     css = "".join(line + "\n" for line in css.split("\n") if any(f"@keyframes {c}{{" in line or f".{c}{{" in line for c in used))
-    card = f'x="{x0 + .5}" y=".5" width="{cw - 1}" height="{ch - 1}" rx="10"'
-    body = (f'<rect {card} fill="{t["panel"]}"/><g clip-path="url(#card)"><rect x="{x0}" width="{sw}" height="{sh}" fill="{t["scene"]}"/>'
-            f'<rect x="{x0}" width="{sw}" height="{sh}" fill="url(#dots)"/></g>'
-            f'<g transform="translate({x0 + sw / 2} {sh / 2})">{draw(t)}</g>{text}<rect {card} fill="none" stroke="{t["border"]}"/>')
+    card = f'x="{x0 + .5:.2f}" y=".5" width="{cw - 1:.2f}" height="{ch - 1}" rx="10"'
+    body = (f'<rect {card} fill="{t["panel"]}"/><g clip-path="url(#card)"><rect x="{x0:.2f}" width="{sw:.2f}" height="{sh}" fill="{t["scene"]}"/>'
+            f'<rect x="{x0:.2f}" width="{sw:.2f}" height="{sh}" fill="url(#dots)"/></g>'
+            f'<g transform="translate({x0 + sw / 2:.1f} {sh / 2}) scale(.6)">{draw(t)}</g>{text}<rect {card} fill="none" stroke="{t["border"]}"/>')
     defs = (f'<clipPath id="card"><rect {card}/></clipPath>'
             f'<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".9" fill="{t["dot"]}"/></pattern>'
             '<linearGradient id="join"><stop offset="0" stop-color="#4f8ff7"/><stop offset="1" stop-color="#e5484d"/></linearGradient>'
@@ -577,7 +581,7 @@ def build(user, contrib, releases, repos):
         for phone in (False, True):
             end = f'{"-phone" if phone else ""}-{theme}.svg'
             files["hero" + end] = hero(user, contrib, releases, theme, phone)
-            files["shipped" + end] = shipped(releases[:5], theme, phone)
+            files["shipped" + end] = shipped(releases[:3], theme, phone)
             for i, (name, *_) in enumerate(PROJECTS):
                 files[f"project-{name}{end}"] = project(i, repos.get(name, {}), theme, phone)
     return files
