@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="88" viewBox="0 0 400 88" preserveAspectRatio="none" role="img"
+ font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" fill="#fffaf5">
+<title>nate.cx — My portfolio, built as a Mac desktop in your browser.</title>
+<rect width="100%" height="100%" fill="#0b0b13"/>
+<image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MTQgMTAwMCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNNzg4LjEgMzQwLjljLTUuOCA0LjUtMTA4LjIgNjIuMi0xMDguMiAxOTAuNSAwIDE0OC40IDEzMC4zIDIwMC45IDEzNC4yIDIwMi4yLS42IDMuMi0yMC43IDcxLjktNjguNyAxNDEuOS00Mi44IDYxLjYtODcuNSAxMjMuMS0xNTUuNSAxMjMuMXMtODUuNS0zOS41LTE2NC0zOS41Yy03Ni41IDAtMTAzLjcgNDAuOC0xNjUuOSA0MC44cy0xMDUuNi01Ny0xNTUuNS0xMjdDNDYuNyA3OTAuNyAwIDY2MyAwIDU0MS44YzAtMTk0LjQgMTI2LjQtMjk3LjUgMjUwLjgtMjk3LjUgNjYuMSAwIDEyMS4yIDQzLjQgMTYyLjcgNDMuNCAzOS41IDAgMTAxLjEtNDYgMTc2LjMtNDYgMjguNSAwIDEzMC45IDIuNiAxOTguMyA5OS4yem0tMjM0LTE4MS41YzMxLjEtMzYuOSA1My4xLTg4LjEgNTMuMS0xMzkuMyAwLTcuMS0uNi0xNC4zLTEuOS0yMC4xLTUwLjYgMS45LTExMC44IDMzLjctMTQ3LjEgNzUuOC0yOC41IDMyLjQtNTUuMSA4My42LTU1LjEgMTM1LjUgMCA3LjggMS4zIDE1LjYgMS45IDE4LjEgMy4yLjYgOC40IDEuMyAxMy42IDEuMyA0NS40IDAgMTAyLjUtMzAuNCAxMzUuNS03MS4zeiIvPjwvc3ZnPgo=" x="22" y="12" width="24" height="24"/>
+<g transform="translate(357 17) scale(0.8750)" fill="none" stroke="#c4c1d8" stroke-width="2"><path d="M5 19 19 5M6 5h13v13"/></g>
+<text x="61" y="31" font-size="19" font-weight="700" fill="#fffaf5" letter-spacing="-.35" >nate.cx</text>
+<text x="61" y="53" font-size="16" font-weight="400" fill="#c2bfd2" letter-spacing="-.35" >My portfolio, built as a Mac</text>
+<text x="61" y="73" font-size="16" font-weight="400" fill="#c2bfd2" letter-spacing="-.35" >desktop in your browser.</text>
+<path d="M22 87.5H378" stroke="#252531"/>
+</svg>

@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="346" viewBox="0 0 900 346" preserveAspectRatio="none"
+     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" role="img">
+<title>nateships — I ship open source apps and developer tools.</title>
+<desc>Emma watches a rocket take off from a computer as the sun sets over the city.</desc>
+<style>
+  /* All coordinates in the scene use the original 1983 × 793 artwork. */
+  .cloud,.night,.blink,.flight,.heart,.meteor,.success,.rest,.stars,.birds {opacity:0}
+  @media (prefers-reduced-motion:no-preference) {
+    .cursor {animation:pulse 1.2s steps(1) infinite}
+    @keyframes pulse {55% {opacity:.44}}
+    .night,.stars {animation:night 20s ease-in-out infinite}
+    @keyframes night {0%,34%,100% {opacity:0} 49%,88% {opacity:1}}
+    .star {animation:glimmer 2.4s steps(4) var(--delay,0s) infinite}
+    @keyframes glimmer {0%,80%,100% {opacity:0} 30% {opacity:.95}}
+    .steam {animation:steam 2.8s steps(16) infinite}
+    @keyframes steam {
+      from {opacity:0;transform:translate(2px,18px)}
+      40% {opacity:.6;transform:translate(-4px,-7px)}
+      to {opacity:0;transform:translate(4px,-48px)}
+    }
+    .blink {animation:blink 5s steps(1) infinite}
+    @keyframes blink {68% {opacity:1} 71% {opacity:0}}
+    .heart {animation:heart 10s linear infinite}
+    @keyframes heart {
+      0%,33%,50%,100% {opacity:0;transform:translate(0,0)}
+      35% {opacity:1;transform:translate(7px,-17px)}
+      41% {opacity:1;transform:translate(-4px,-58px)}
+      49%,50% {opacity:0;transform:translate(9px,-105px)}
+    }
+    .birds {animation:cross 20s linear infinite}
+    @keyframes cross {
+      0% {opacity:0;transform:translate(930px,197px)}
+      3%,32% {opacity:1}
+      36%,100% {opacity:0;transform:translate(1800px,146px)}
+    }
+    .wing {animation:flap .65s steps(2) infinite alternate}
+    @keyframes flap {to {transform:scaleY(-.75)}}
+    .meteor {animation:meteor 20s linear infinite}
+    @keyframes meteor {
+      0%,75% {opacity:0;transform:translate(1490px,132px)}
+      76% {opacity:.95}
+      80%,100% {opacity:0;transform:translate(1020px,264px)}
+    }
+    .line {animation:edit 4s steps(12) infinite;transform-box:fill-box}
+    @keyframes edit {0%,5% {transform:scaleX(.08)} 13%,100% {transform:scaleX(1)}}
+    .scan {animation:scan 4s steps(13) infinite}
+    @keyframes scan {to {transform:translateY(130px)}}
+    .keys {animation:keys .85s steps(1) infinite}
+    @keyframes keys {
+      25% {transform:translate(79px,12px)} 50% {transform:translate(139px,26px)}
+      75% {transform:translate(181px,12px)}
+    }
+    /* A release lifts off the CRT, then the monitor goes to sleep. */
+    .flight {animation:launch 20s linear infinite}
+    @keyframes launch {
+      0%,49% {opacity:0;transform:translate(1240px,464px)}
+      50% {opacity:1;transform:translate(1240px,464px)}
+      53% {opacity:1;transform:translate(1240px,412px)}
+      55% {opacity:1;transform:translate(1240px,322px)}
+      57.8% {opacity:1;transform:translate(1240px,204px)}
+      58%,100% {opacity:0;transform:translate(1240px,195px)}
+    }
+    .cloud {animation:credential 20s steps(1) infinite}
+    @keyframes credential {23% {opacity:1} 41% {opacity:0}}
+    .key {animation:float 1.6s steps(3) infinite alternate}
+    @keyframes float {to {transform:translateY(-2px)}}
+    .success {animation:check 20s steps(1) infinite}
+    @keyframes check {54% {opacity:1} 68% {opacity:0}}
+    .rest {animation:sleep 20s steps(1) infinite}
+    @keyframes sleep {68% {opacity:1} 91% {opacity:0}}
+    .spark {opacity:0;animation:burst 20s linear infinite}
+    @keyframes burst {
+      57.7% {opacity:0;transform:translateY(0) scale(.05)}
+      58% {opacity:1;transform:translateY(0) scale(.2)}
+      60% {opacity:1;transform:translateY(3px) scale(.75)}
+      64% {opacity:.7;transform:translateY(15px) scale(1)}
+      66%,100% {opacity:0;transform:translateY(31px) scale(1.06)}
+    }
+    .z {animation:drift 2s steps(6) infinite}
+    @keyframes drift {to {transform:translate(10px,-14px);opacity:0}}
+  }
+</style>
+<defs>
+  <clipPath id="frame"><path d="M0 346V15Q0 0 15 0H885Q900 0 900 15V346Z"/></clipPath>
+  <linearGradient id="fade" x2="0" y2="1">
+    <stop stop-color="#0b0b13" stop-opacity="0"/><stop offset="1" stop-color="#0b0b13"/>
+  </linearGradient>
+  <path id="star" d="M-3 -10h6v7h7v6H3v7h-6V3h-7v-6h7Z"/>
+  <path id="wing" d="M-18 -9h10v4h6v3h4v-3h6v-4h10v4h-7v4H5v4H-5v-4h-6v-4h-7Z"/>
+  <path id="steam" d="M0 0v-10h4v-8h5v-10H5v-9" stroke="#fff2cb" stroke-width="5" fill="none"/>
+  <path id="heart" d="M0 6h6V0h12v6h6V0h12v6h6v12h-6v6h-6v6h-6v6h-6v-6h-6v-6H6v-6H0Z"/>
+  <path id="eye" d="M-12 -9h5v-2H7v2h5V9H7v2H-7V9h-5Z"/>
+  <path id="lid" d="M-11 -1h5v-3H6v3h5v4h-22Z" fill="#36182d"/>
+  <path id="firework" d="M-3 -83h7v9h-7zM-3 74h7v9h-7zM-83 -3h9v7h-9zM74 -3h9v7h-9zM53 -59h7v7h-7zM-60 52h7v7h-7zM-60 -59h7v7h-7zM53 52h7v7h-7z"/>
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="100%" height="100%" fill="#07051c"/>
+  <g id="scene" transform="translate(0 -21) scale(.479)">
+    <image href="after-hours.webp" width="1983" height="793"/>
+    <image class="night" href="midnight.webp" width="1983" height="793"/>
+    <g class="stars" fill="#fff3c5">
+      <use class="star" href="#star" x="1037" y="50"/>
+      <use class="star" style="--delay:-1.1s" href="#star" x="1504" y="178"/>
+      <use class="star" style="--delay:-.4s" href="#star" x="1711" y="236"/>
+      <use class="star" style="--delay:-1.6s" href="#star" x="1358" y="37"/>
+      <use class="star" style="--delay:-.7s" href="#star" x="1148" y="188"/>
+      <path class="meteor" d="M0 0h12v-4h14v-4h16v-4h13v4H42v4H29v4H14v4H0Z"/>
+    </g>
+    <g class="birds" fill="#251631">
+      <use class="wing" href="#wing"/>
+      <g transform="translate(-45 -17)"><use class="wing" href="#wing" style="animation-delay:-.2s"/></g>
+      <g transform="translate(-68 18)"><use class="wing" href="#wing" style="animation-delay:-.5s"/></g>
+    </g>
+    <g opacity=".65">
+      <use class="steam" href="#steam" x="985" y="550"/>
+      <use class="steam" href="#steam" x="1007" y="551" style="animation-delay:-1.4s"/>
+    </g>
+    <g class="blink">
+      <use href="#eye" fill="#ecae8a" x="1527" y="418"/><use href="#lid" x="1527" y="418"/>
+      <use href="#eye" fill="#c9753a" x="1581" y="426"/><use href="#lid" x="1581" y="426"/>
+    </g>
+    <use href="#heart" class="heart" x="1457" y="338" fill="#ff5973"/>
+    <g transform="translate(1506 316) scale(.67)">
+      <use href="#heart" class="heart" fill="#ffd681" style="animation-delay:.42s"/>
+    </g>
+    <g transform="translate(1256 379)">
+      <rect fill="#0d0b23" width="96" height="137"/>
+      <rect class="scan" y="2" width="96" height="10" fill="#c0205c" opacity=".4"/>
+      <g stroke-width="5" fill="none">
+        <path class="line" stroke="#6fdaec" d="M6 7h31"/>
+        <path class="line" style="animation-delay:-3.69s" stroke="#ff5476" d="M14 17h38"/>
+        <path class="line" style="animation-delay:-3.38s" stroke="#ff3155" d="M18 27h59"/>
+        <path class="line" style="animation-delay:-3.08s" stroke="#ffab55" d="M14 37h32"/>
+        <path class="line" style="animation-delay:-2.77s" stroke="#6fdaec" d="M6 47h24"/>
+        <path class="line" style="animation-delay:-2.46s" stroke="#ff5476" d="M15 57h55"/>
+        <path class="line" style="animation-delay:-2.15s" stroke="#ff3155" d="M16 67h32"/>
+        <path class="line" style="animation-delay:-1.85s" stroke="#ffab55" d="M6 77h66"/>
+        <path class="line" style="animation-delay:-1.54s" stroke="#6fdaec" d="M6 87h19"/>
+        <path class="line" style="animation-delay:-1.23s" stroke="#ff5476" d="M15 97h30"/>
+        <path class="line" style="animation-delay:-.92s" stroke="#ff3155" d="M18 107h59"/>
+        <path class="line" style="animation-delay:-.62s" stroke="#ffab55" d="M15 117h32"/>
+        <path class="line" style="animation-delay:-.31s" stroke="#6fdaec" d="M6 127h20"/>
+      </g>
+    </g>
+    <rect class="keys" x="1151" y="603" width="17" height="8" fill="#fff1bd"/>
+    <g class="cloud">
+      <rect x="1122" y="369" width="237" height="158" rx="6" fill="#0d0b23"/>
+      <g transform="translate(1144 385) scale(4)">
+        <path fill="#69bcfb" d="M5 13h3V9h5V5h4V2h10v3h4v4h4v4h5v3h3v7h-3v3H6v-3H3v-8h2z"/>
+        <path fill="#bdedff" d="M5 15h5v-4h5V7h4V4h6v3h-5v3h-3v4h-5v3H5z"/>
+        <path class="key" fill="#ff9659" stroke="#171123" fill-rule="evenodd" d="M17 14h9v3h2v2h13v7h-3v-3h-3v3h-3v-3h-4v3h-2v2h-9v-2h-3V17h3zm1 5v4h4v-4z"/>
+      </g>
+    </g>
+    <g class="success">
+      <rect x="1122" y="369" width="237" height="158" rx="6" fill="#0d0b23"/>
+      <path d="M1195 446h12v10h11v10h10v-10h11v-10h11v-10h11v-10h11v-10h14v17h-10v10h-11v10h-11v10h-10v10h-11v10h-20v-10h-10v-10h-8z" fill="#71e6dc"/>
+    </g>
+    <g class="flight">
+      <path d="M-5 -27H5v8h7v10h5v31h-34V-9h5v-10h7Z" fill="#fff1c7"/>
+      <path d="M-5 -4H5V6H-5Z" fill="#3e8ed2"/>
+      <path d="M-5 -31H5v8h7v7h-24v-7h7zM-23 9h10v12h-5v6h-5zM13 9h10v18h-5v-6h-5z" fill="#ff6842"/>
+      <path d="M-7 22H7v17H4v12h-8V39h-3Z" fill="#ffb046"/>
+    </g>
+    <g transform="translate(1240 204)">
+      <g class="spark" opacity="0" fill="#ff8550">
+        <use href="#firework"/><use href="#firework" transform="rotate(22.5) scale(.73)" fill="#fff1bc"/>
+        <use href="#firework" transform="scale(.45)" fill="#ff5b85"/>
+      </g>
+    </g>
+    <g transform="translate(1414 180) scale(.65)">
+      <g class="spark" opacity="0" style="animation-delay:.55s" fill="#80ddff">
+        <use href="#firework"/><use href="#firework" transform="rotate(22.5) scale(.65)" fill="#fff5da"/>
+      </g>
+    </g>
+    <g class="rest">
+      <rect x="1122" y="369" width="237" height="158" rx="6" fill="#0d0b23"/>
+      <g transform="translate(1144 385) scale(4)">
+        <path fill="#fdd897" d="M14 6h6v3h-4v8h3v3h9v3h-2v3h-4v2H12v-2H8v-4H6V12h3V9h5z"/>
+        <path class="z" fill="#a9caff" d="M24 9h7v4h-2v2h-2v1h4v2h-7v-4h2v-2h2v-1h-4zm10-7h9v4h-2v2h-2v2h-2v1h6v2h-9V9h2V7h2V5h2V4h-6z"/>
+      </g>
+    </g>
+  </g>
+  <rect y="291" width="100%" height="55" fill="url(#fade)"/>
+  <g id="wordmark" fill="#fff4e7" transform="translate(40 72) scale(4.25)">
+  <path d="M0 3h6v1h1v7H5V5H2v6H0z"/>
+  <path fill-rule="evenodd" d="M9 3h5v1h1v7H9v-1H8V7h1V6h4V5H9zm1 5v1h3V8z"/>
+  <path d="M18 1h2v2h3v2h-3v4h3v2h-4v-1h-1V5h-2V3h2z"/>
+  <path fill-rule="evenodd" d="M25 3h5v1h1v4h-5v1h4v2h-5v-1h-1V4h1zm1 2v1.3h3V5z"/>
+  <path id="letter-s" d="M33 3h6v2h-5v1h4v1h1v3h-1v1h-6V9h5V8h-4V7h-1V4h1z"/>
+  <path d="M40 0h2v3h4v1h1v7h-2V5h-3v6h-2zM49 0h2v2h-2zm0 3h2v8h-2z"/>
+  <path fill-rule="evenodd" d="M53 3h6v1h1v6h-1v1h-4v3h-2zm2 2v4h3V5z"/>
+  <use href="#letter-s" x="29"/>
+  <path class="cursor" fill="#ff8546" d="M70 9h8v2h-8z"/>
+  </g>
+  <g id="intro" fill="#e5e1f6" font-size="23" letter-spacing="-.6">
+    <text x="40" y="173">I ship open source apps</text>
+    <text x="40" y="203">and developer tools.</text>
+    <rect x="40" y="236" width="176" height="43" rx="8" fill="#ad472d"/>
+    <rect x="40" y="233" width="176" height="43" rx="8" fill="#ff8c51"/>
+    <text x="60" y="261" font-weight="700" font-size="18" fill="#170d14">nateships.dev</text>
+    <path d="M181 261l13 -13m-12 0h12v12" stroke="#170d14" stroke-width="2.3" fill="none"/>
+  </g>
+</g>
+</svg>
