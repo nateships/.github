@@ -8,6 +8,6 @@
 <text x="103" y="59" font-size="17" font-weight="400" fill="#c2bfd2" letter-spacing="-.35" >Put your Mac to sleep on a timer or when the music stops.</text>
 <circle cx="582" cy="41" r="5" fill="#F05138"/><text x="594" y="46" font-size="15" font-weight="500" fill="#d4d1e3" letter-spacing="-.35" >Swift</text><path transform="translate(665 32)" fill="#ffbc68" d="M7 0h4v4h2v2h5v3h-2v2h-3v3h2v4h-3v-2H10v-1H8v1H6v2H3v-4h2v-3H2V9H0V6h5V4h2Z"/><text x="690" y="46" font-size="15" font-weight="600" fill="#f4eddc" letter-spacing="-.35" >2</text>
 <rect x="748.0" y="28" width="66" height="26" rx="6" fill="#181821" stroke="#343441"/>
-<text x="781" y="46" font-size="13" font-weight="500" fill="#dbd8e7" letter-spacing="-.35" text-anchor="middle" font-family="Menlo, Consolas, monospace">v1.6.0</text>
+<text x="781" y="46" font-size="13" font-weight="500" fill="#dbd8e7" letter-spacing="-.35" text-anchor="middle" font-family="Menlo, Consolas, monospace">v1.7.0</text>
 <path d="M40 81.5H860" stroke="#252531"/>
 </svg>
